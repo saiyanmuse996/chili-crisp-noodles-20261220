@@ -1,32 +1,29 @@
-"""One packet, one genius upgrade: chili crisp, written verbatim.
+"""A single spoonful does the heavy lifting here.
 
-Field note: off the heat keeps the garlic crunchy, not bitter.
+Chili crisp goes in after the pan leaves the burner, so the
+garlic keeps its crunch while the oil turns the broth glossy.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = (
-    "Stir in a spoonful of chili crisp off the heat, and the salty broth "
-    "turns glossy, smoky, and tingling, with crunchy garlic clinging to "
-    "every springy strand."
-)
-
-assert 1 <= len(ENTRY) <= 180, len(ENTRY)
+LINE = "Stir chili crisp into the noodles off the heat so its smoky oil coats every strand, the crunchy garlic stays crisp, and each bite tingles instead of merely tasting salty."
+LIMIT = 180  # gate ceiling for this bowl
 
 
-def main():
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(ENTRY + "\n")
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        path = "output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(ENTRY + "\n")
-    print(path, len(ENTRY))
+def deliver() -> None:
+    if not 1 <= len(LINE) <= LIMIT:
+        raise ValueError(len(LINE))
+    for folder in (Path("/output"), Path("output")):
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            target = folder / "entry.txt"
+            target.write_text(LINE + "\n", encoding="utf-8")
+            print(f"wrote {target} ({len(LINE)} chars)")
+            return
+        except OSError:
+            continue
+    raise RuntimeError("no writable output folder")
 
 
 if __name__ == "__main__":
-    main()
+    deliver()
